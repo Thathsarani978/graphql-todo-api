@@ -6,7 +6,7 @@ This project is a GraphQL API developed using **Apollo Server 5**, **Node.js**, 
 
 The API allows users to manage Todo items through GraphQL queries and mutations. It uses JWT-based authentication to protect Todo operations.
 
-The project connects to the provided MariaDB `RestApi` database and uses the existing `todoitems` table.
+The project connects to the provided MariaDB `RestApi` database and uses the existing `todoitems` table from the previous REST API assignment.
 
 ## 2. Technologies Used
 
@@ -21,19 +21,19 @@ The project connects to the provided MariaDB `RestApi` database and uses the exi
 
 ## 3. Installation
 
-Clone the repository:
+Clone the GitHub repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Thathsarani978/graphql-todo-api.git
 ```
 
 Navigate to the project folder:
 
 ```bash
-cd YOUR_PROJECT_FOLDER
+cd graphql-todo-api
 ```
 
-Install dependencies:
+Install the project dependencies:
 
 ```bash
 npm install
@@ -55,7 +55,9 @@ DB_PASSWORD=your_database_password
 DB_NAME=RestApi
 ```
 
-Use the database credentials provided for the assignment.
+Use the database credentials and JWT secrets provided for the assignment.
+
+**Security:** Never share actual database credentials or JWT secrets publicly. Keep sensitive environment variables secure.
 
 ## 5. Running the Server
 
@@ -67,23 +69,17 @@ npm run dev
 
 The GraphQL API runs at:
 
-`http://localhost:4000/`
+```text
+http://localhost:4000/
+```
 
-Open this address in a browser to access Apollo Sandbox and explore the GraphQL API.
+Open this address in a web browser to access Apollo Sandbox and explore the GraphQL API.
 
 ## 6. Authentication
 
-The API uses JWT authentication.
+The API uses JSON Web Token (JWT) authentication to protect Todo operations.
 
-Users must first log in using the `login` mutation. The API returns an access token.
-
-The access token must be included in the HTTP request headers when accessing protected Todo operations.
-
-Header format:
-
-```text
-Authorization: Bearer YOUR_ACCESS_TOKEN
-```
+Users must first log in using the `login` mutation. The API returns an access token after successful authentication.
 
 ### Login Mutation
 
@@ -98,11 +94,25 @@ mutation {
 }
 ```
 
+Replace `YOUR_PASSWORD` with the appropriate login password.
+
+### Authorization Header
+
+After receiving the access token, open Apollo Sandbox and add the following HTTP header:
+
+```text
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+Replace `YOUR_ACCESS_TOKEN` with the access token returned by the login mutation.
+
+The authorization header must be included when accessing protected Todo queries and mutations.
+
 ## 7. GraphQL Queries
 
 ### Get All Todos
 
-Returns all Todo items.
+Returns all Todo items from the database.
 
 ```graphql
 query {
@@ -120,7 +130,7 @@ query {
 
 ### Get Todo by ID
 
-Returns a Todo item using its ID.
+Returns a specific Todo item using its ID.
 
 ```graphql
 query {
@@ -136,11 +146,13 @@ query {
 }
 ```
 
+Replace `YOUR_TODO_ID` with an existing Todo item ID.
+
 ## 8. GraphQL Mutations
 
 ### Add Todo
 
-Creates a new Todo item.
+Creates a new Todo item in the database.
 
 ```graphql
 mutation {
@@ -163,7 +175,7 @@ mutation {
 
 ### Update Todo
 
-Updates an existing Todo item.
+Updates an existing Todo item using its ID.
 
 ```graphql
 mutation {
@@ -197,37 +209,60 @@ mutation {
 }
 ```
 
-The mutation returns `true` when the Todo item is successfully deleted.
+The mutation returns `true` when the Todo item is successfully deleted and `false` if the item is not found.
 
 ## 9. Todo State
 
-The Todo state is defined using a GraphQL enum:
+The Todo state is defined using a GraphQL enum called `TodoState`.
 
-- `todo`
-- `doing`
-- `done`
+The available states are:
 
-## 10. Database
+- `todo` – Task has not been started.
+- `doing` – Task is currently in progress.
+- `done` – Task has been completed.
+
+## 10. Date and Time Format
+
+The API returns date and time fields in ISO 8601 format.
+
+For example:
+
+```text
+2026-12-11T05:54:13.000Z
+```
+
+The following fields use this format:
+
+- `dueDate`
+- `createdAt`
+- `updatedAt`
+
+## 11. Database
 
 The API uses the existing `todoitems` table in the provided MariaDB `RestApi` database.
 
-The table contains:
+The table contains the following columns:
 
 | Column | Description |
 |---|---|
-| id | Unique Todo ID (UUID) |
-| title | Todo title |
-| description | Optional description |
-| state | Todo status |
-| dueDate | Due date |
-| createdAt | Creation date and time |
-| updatedAt | Last update date and time |
+| `id` | Unique Todo ID (UUID) |
+| `title` | Required Todo title |
+| `description` | Optional Todo description |
+| `state` | Todo status (`todo`, `doing`, or `done`) |
+| `dueDate` | Optional due date |
+| `createdAt` | Date and time when the Todo was created |
+| `updatedAt` | Date and time when the Todo was last updated |
 
+The API uses parameterized SQL queries to interact with the database.
 
-## 11. Project Requirements
+## 12. Project Requirements
 
-- Apollo Server 5 without WebSockets or Subscriptions.
-- MariaDB integration using the provided `RestApi` database.
-- JWT authentication for protected Todo operations.
-- GraphQL queries and mutations for Todo management.
-- Environment variables configured using `.env`.
+This project fulfils the following technical requirements:
+
+- Uses Apollo Server 5 without WebSockets or Subscriptions.
+- Connects to the provided MariaDB `RestApi` database.
+- Uses the existing `todoitems` table.
+- Implements GraphQL queries and mutations for Todo management.
+- Uses JWT authentication to protect Todo operations.
+- Uses environment variables for database configuration and JWT secrets.
+- Follows the folder structure and function-definition style used in the lessons.
